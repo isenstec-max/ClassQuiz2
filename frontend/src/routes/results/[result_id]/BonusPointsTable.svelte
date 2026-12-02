@@ -19,6 +19,7 @@ SPDX-License-Identifier: MPL-2.0
 		players?: any[];
 		quizTitle?: string;
 		resultId?: string;
+		maxQuestions?: number;
 	}
 
 	let {
@@ -26,7 +27,8 @@ SPDX-License-Identifier: MPL-2.0
 		scores = {},
 		players = [],
 		quizTitle = 'Kvíz',
-		resultId = ''
+		resultId = '',
+		maxQuestions = 0
 	}: Props = $props();
 
 	let searchQuery = $state('');
@@ -39,6 +41,13 @@ SPDX-License-Identifier: MPL-2.0
 	let evaluatedParticipants = $derived(evaluation.participants);
 	let pointsStats = $derived(evaluation.stats);
 	let totalQuestions = $derived(evaluation.totalQuestions);
+	let resolvedMaxQuestions = $derived(
+		maxQuestions > 0
+			? maxQuestions
+			: Array.isArray(final_results)
+				? final_results.length
+				: totalQuestions
+	);
 
 	let filteredParticipants = $derived.by(() => {
 		const q = searchQuery.trim().toLowerCase();
@@ -211,6 +220,7 @@ SPDX-License-Identifier: MPL-2.0
 						<th class="py-4 px-6 text-center w-16">Miesto</th>
 						<th class="py-4 px-6">Meno študenta</th>
 						<th class="py-4 px-6 text-center">Kvízové skóre</th>
+						<th class="py-4 px-6 text-center">Položené otázky</th>
 						<th class="py-4 px-6 text-center">Úspešnosť</th>
 						<th class="py-4 px-6 text-center">Zápočtové body</th>
 						<th class="py-4 px-6">Dôvod udelenia</th>
@@ -219,7 +229,7 @@ SPDX-License-Identifier: MPL-2.0
 				<tbody class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
 					{#if filteredParticipants.length === 0}
 						<tr>
-							<td colspan="6" class="py-12 text-center text-slate-400 text-sm">
+							<td colspan="7" class="py-12 text-center text-slate-400 text-sm">
 								Nenašli sa žiadni účastníci zodpovedajúci vyhľadávaniu.
 							</td>
 						</tr>
@@ -268,6 +278,18 @@ SPDX-License-Identifier: MPL-2.0
 								<td class="py-3.5 px-6 text-center whitespace-nowrap">
 									<span class="font-mono font-black text-sm text-slate-800 dark:text-slate-200">
 										{new Intl.NumberFormat('sk-SK').format(p.score)}
+									</span>
+								</td>
+
+								<!-- Asked Questions -->
+								<td class="py-3.5 px-6 text-center whitespace-nowrap">
+									<span
+										class="inline-flex items-center px-2.5 py-1 rounded-lg font-mono font-bold text-xs {totalQuestions < resolvedMaxQuestions
+											? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50'
+											: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}"
+										title="Reálne položených {totalQuestions} z {resolvedMaxQuestions} otázok"
+									>
+										{totalQuestions} z {resolvedMaxQuestions}
 									</span>
 								</td>
 

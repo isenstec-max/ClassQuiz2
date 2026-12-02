@@ -65,10 +65,31 @@ export function evaluateBonusPoints(
 		}
 	}
 
-	// Počet otázok v kvíze
+	// Počet otázok reálne odohraných do ukončenia testu
+	// (pri predčasnom manuálnom ukončení má uložené pole `answers` na konci prázdne polia `[]` pre nezobrazené otázky)
 	let totalQuestions = 0;
-	if (final_results && typeof final_results === 'object') {
-		totalQuestions = Object.keys(final_results).length;
+	if (Array.isArray(final_results)) {
+		let lastPlayedIndex = -1;
+		for (let i = final_results.length - 1; i >= 0; i--) {
+			const qAnswers = final_results[i];
+			if (Array.isArray(qAnswers) && qAnswers.length > 0) {
+				lastPlayedIndex = i;
+				break;
+			}
+		}
+		totalQuestions = lastPlayedIndex >= 0 ? lastPlayedIndex + 1 : 0;
+	} else if (final_results && typeof final_results === 'object') {
+		const nonEmptyKeys = Object.entries(final_results)
+			.filter(([, qAnswers]) => Array.isArray(qAnswers) && qAnswers.length > 0)
+			.map(([k]) => k);
+		const numericIndices = nonEmptyKeys
+			.map((k) => Number(k))
+			.filter((n) => Number.isInteger(n) && n >= 0);
+		if (numericIndices.length === nonEmptyKeys.length && numericIndices.length > 0) {
+			totalQuestions = Math.max(...numericIndices) + 1;
+		} else {
+			totalQuestions = nonEmptyKeys.length;
+		}
 	}
 
 	// Štatistiky odpovedí pre každého hráča

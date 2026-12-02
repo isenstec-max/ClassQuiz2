@@ -220,6 +220,7 @@ SPDX-License-Identifier: MPL-2.0
 					players={Object.keys(parsedScores)}
 					quizTitle={results.title}
 					resultId={results.id}
+					maxQuestions={questionCount}
 				/>
 			</div>
 		{/if}
